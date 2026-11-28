@@ -12,6 +12,68 @@ Fine-grained react-select API aliases only if apps need them.
 
 ## Done
 
+### RichTextarea upload hook — Done (2026-11-28), not yet committed
+
+**Goal:** Let apps upload images and files from the RichTextarea image and link
+popovers, through an optional `onUpload` prop. Requested for the dotmonk.github.io
+CMS, which pins the resulting commit.
+
+**Decisions (approved 2026-11-28):**
+- API: `onUpload?: (file: File, kind: "image" | "link") => Promise<string>`, which
+  resolves to the URL to insert.
+- When `onUpload` is set, the open popover shows an `Upload…` button that opens a
+  file picker (`accept="image/*"` for images). The resolved URL fills the URL field,
+  and an empty alt/label field takes the file name. The user still clicks Apply, so
+  there is one insert path.
+- While an upload is pending the button is disabled and `aria-busy`. A rejection
+  shows its message in the popover (`role="alert"`) and inserts nothing. A result
+  that arrives after the popover has closed or reopened is ignored.
+- Without `onUpload` the popover is unchanged.
+- Out of scope: paste or drop of files into the editor.
+
+**Steps:**
+- [x] Baseline `./check.sh`
+- [x] Acceptance specs first (red): upload button presence/absence, image fill +
+      apply, link fill + apply with existing label kept, rejection message, `accept`
+- [x] Implement in `RichTextarea.js`, types in `RichTextarea.d.ts`
+- [x] Docs section example, README table row, CHANGELOG
+- [x] Minimize, harden, final `./check.sh`
+
+**Done when:**
+1. A RichTextarea without `onUpload` has no Upload button in either popover.
+2. With `onUpload`, choosing `pic.png` in the image popover calls
+   `onUpload(file, "image")`, then fills the URL with the resolved value and the alt
+   with `pic.png`. Apply emits `![pic.png](<url>)`.
+3. In the link popover with selected text, uploading `doc.pdf` keeps the label and
+   fills the URL. Apply emits `[<label>](<url>)`.
+4. A rejected `onUpload` shows the error text in the popover and changes nothing.
+5. `./check.sh` passes.
+
+**Validation:** `./check.sh`.
+- Baseline: exit 0, node:test 154/154, Playwright 687 passed (about 1m05s total).
+- Red first: the 4 new specs × 3 browsers gave 9 failures. The "no Upload button
+  without onUpload" spec passed, as a regression pin.
+- First green attempt: Apply was not found and the alert vanished. Cause: see the
+  first hardening finding.
+- Final `./check.sh` exit 0: `tsc` clean, `format --check` 346 files clean,
+  node:test 154/154, Playwright 699 passed (1.0m). `januse lint src docs/sections`:
+  242 files clean.
+
+**Hardening findings:**
+- Fixed: the hidden file input's native `change` bubbled to the host, where the
+  parent's `onChange` prop received an Event. The parent then re-rendered, which
+  reset the popover labels to "Apply link". It now stops propagation, as
+  CodeEditor does.
+- Open, pre-existing, not verified: the popover's URL and alt/label text inputs
+  probably bubble `change` (on blur) to the host the same way, so a parent
+  `onChange` would get an Event. Not fixed, because it is outside this phase.
+- Security: inserted URLs still go through `safeUrl` at render, so a `blob:` or
+  `data:` URL returned from `onUpload` is dropped (documented in the props table).
+- Test gaps: no spec covers a result that arrives after the popover was closed or
+  reopened (it is ignored by a token check), or the disabled/`aria-busy` state
+  while an upload is pending.
+- No new dependency.
+
 ### GitHub issues #1–#4 — Done (2026-11-20)
 
 **Goal:** Resolve the four open GitHub issues from a consumer app: form submit with

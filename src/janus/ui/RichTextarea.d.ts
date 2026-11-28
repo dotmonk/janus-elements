@@ -7,6 +7,7 @@ export type RichTextareaProps = Omit<KitProps, "onChange"> & {
   placeholder?: string;
   readOnly?: boolean;
   onChange?: (value: string) => void;
+  onUpload?: (file: File, kind: "image" | "link") => Promise<string>;
 };
 
 export {};

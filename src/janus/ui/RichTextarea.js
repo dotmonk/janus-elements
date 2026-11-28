@@ -1425,11 +1425,110 @@ class RichTextarea extends Component {
         ? "Apply image"
         : "Apply link";
     }
+    const upload = panel.querySelector("[data-action=\"upload\"]");
+    if (upload) {
+      upload.setAttribute(
+        "aria-label",
+        kind === "image"
+          ? "Upload image"
+          : "Upload file",
+      );
+    }
+    const file = panel.querySelector("[data-field=\"file\"]");
+    if (file) {
+      if (kind === "image") {
+        file.setAttribute(
+          "accept",
+          "image/*",
+        );
+      } else {
+        file.removeAttribute("accept");
+      }
+    }
+    this.syncUpload();
+  }
+
+  syncUpload() {
+    const panel = this.querySelector(".janus-rich-popover");
+    const upload = panel?.querySelector("[data-action=\"upload\"]");
+    if (upload) {
+      upload.disabled = Boolean(this._uploadBusy);
+      upload.setAttribute(
+        "aria-busy",
+        String(Boolean(this._uploadBusy)),
+      );
+    }
+    const error = panel?.querySelector("[data-field=\"upload-error\"]");
+    if (error) {
+      error.textContent = this._uploadError || "";
+    }
+  }
+
+  resetUpload() {
+    this._upload = null;
+    this._uploadBusy = false;
+    this._uploadError = "";
+  }
+
+  setUploadState(busy, error = "") {
+    this._uploadBusy = busy;
+    this._uploadError = error;
+    this.syncUpload();
+  }
+
+  async uploadChosenFile(input) {
+    const file = input.files?.[0];
+    input.value = "";
+    const {
+      onUpload,
+    } = this.props || {};
+    const kind = this._popover;
+    if (
+      !file ||
+      !onUpload ||
+      !kind
+    ) {
+      return;
+    }
+    const upload = Symbol("upload");
+    this._upload = upload;
+    this.setUploadState(true);
+    try {
+      const url = await onUpload(
+        file,
+        kind,
+      );
+      if (this._upload !== upload) {
+        return;
+      }
+      const panel = this.querySelector(".janus-rich-popover");
+      const urlField = panel?.querySelector("[data-field=\"url\"]");
+      const extra = panel?.querySelector("[data-field=\"extra\"]");
+      if (urlField) {
+        urlField.value = String(url);
+      }
+      if (
+        extra &&
+        !extra.value
+      ) {
+        extra.value = file.name;
+      }
+      this.setUploadState(false);
+    } catch (error) {
+      if (this._upload !== upload) {
+        return;
+      }
+      this.setUploadState(
+        false,
+        error?.message || String(error),
+      );
+    }
   }
 
   showPopover(kind) {
     this.captureEditorSelection();
     this._popover = kind;
+    this.resetUpload();
     this.syncPopover();
     const panel = this.querySelector(".janus-rich-popover");
     if (!panel) {
@@ -1454,6 +1553,7 @@ class RichTextarea extends Component {
     this._popover = null;
     this._savedRange = null;
     this._popoverSnapshot = null;
+    this.resetUpload();
     this.syncPopover();
   }
 
@@ -1652,6 +1752,7 @@ class RichTextarea extends Component {
       readOnly,
       color,
       placeholder,
+      onUpload,
     } = this.props || {};
     const locked = Boolean(disabled || readOnly);
     const sourceMode = this.isSourceMode();
@@ -1936,6 +2037,46 @@ class RichTextarea extends Component {
             type="text"
             style=${fieldInput}
           />
+          ${onUpload
+            ? html`
+                <input
+                  data-field="file"
+                  type="file"
+                  style=${{
+                    display: "none",
+                  }}
+                  onChange=${(event) => {
+                    event.stopPropagation();
+                    this.uploadChosenFile(event.target);
+                  }}
+                />
+              `
+            : null}
+          ${onUpload
+            ? html`
+                <button
+                  type="button"
+                  data-action="upload"
+                  aria-label=${this._popover === "image"
+                    ? "Upload image"
+                    : "Upload file"}
+                  style=${{
+                    padding: "4px 10px",
+                    borderRadius: "var(--janus-radius)",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderColor: "var(--janus-border)",
+                    backgroundColor: "transparent",
+                    color: "var(--janus-text)",
+                    font: "inherit",
+                    fontSize: "0.8125rem",
+                    cursor: "pointer",
+                  }}
+                  onMouseDown=${(event) => event.preventDefault()}
+                  onClick=${() => this.querySelector(".janus-rich-popover [data-field=\"file\"]")?.click()}
+                >Upload…</button>
+              `
+            : null}
           <button
             type="button"
             data-action="apply"
@@ -1973,6 +2114,19 @@ class RichTextarea extends Component {
             onMouseDown=${(event) => event.preventDefault()}
             onClick=${() => this.hidePopover()}
           >Cancel</button>
+          ${onUpload
+            ? html`
+                <span
+                  role="alert"
+                  data-field="upload-error"
+                  style=${{
+                    flexBasis: "100%",
+                    color: "var(--janus-error)",
+                    fontSize: "0.8125rem",
+                  }}
+                >${this._uploadError || ""}</span>
+              `
+            : null}
         </div>
         <div
           class="janus-rich-body"

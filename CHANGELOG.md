@@ -10,6 +10,10 @@ First release (prepared for npm; not published yet).
 
 ### Changed
 
+- **RichTextarea:** optional `onUpload(file, kind) => Promise<string>` adds an
+  Upload button to the image and link popovers. The resolved URL fills the URL
+  field, an empty alt or label takes the file name, and Apply inserts. A
+  rejection shows its message in the popover.
 - **Templates:** `null`, `false` and `true` in content render nothing, like
   `undefined`, also inside arrays (#2). `${null}` crashed and booleans threw
   "Invalid type".

@@ -2050,3 +2050,287 @@ test.describe(
     );
   },
 );
+
+test.describe(
+  "RichTextarea upload",
+  () => {
+    const UPLOAD = "janus-rich-textarea.rich-upload";
+
+    const selectText = (page, host, text) => page.evaluate(
+      ({
+        host,
+        text,
+      }) => {
+        const root = document.querySelector(`${host} .janus-rich-editor`);
+        const walker = document.createTreeWalker(
+          root,
+          NodeFilter.SHOW_TEXT,
+        );
+        let node = walker.nextNode();
+        while (
+          node &&
+          !node.nodeValue.includes(text)
+        ) {
+          node = walker.nextNode();
+        }
+        root.focus();
+        const start = node.nodeValue.indexOf(text);
+        const range = document.createRange();
+        range.setStart(
+          node,
+          start,
+        );
+        range.setEnd(
+          node,
+          start + text.length,
+        );
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      },
+      {
+        host,
+        text,
+      },
+    );
+
+    const caretAtEnd = (page, host) => page.evaluate(
+      (host) => {
+        const root = document.querySelector(`${host} .janus-rich-editor`);
+        root.focus();
+        const range = document.createRange();
+        range.selectNodeContents(root.lastElementChild || root);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      },
+      host,
+    );
+
+    const button = (page, host, name) => page.locator(host).getByRole(
+      "button",
+      {
+        name,
+        exact: true,
+      },
+    );
+
+    const chooseFile = async (page, uploadButton, name, mimeType) => {
+      const [
+        chooser,
+      ] = await Promise.all(
+        [
+          page.waitForEvent("filechooser"),
+          uploadButton.click(),
+        ],
+      );
+      await chooser.setFiles(
+        {
+          name,
+          mimeType,
+          buffer: Buffer.from("x"),
+        },
+      );
+      return chooser;
+    };
+
+    test(
+      "without onUpload neither popover offers an upload button",
+      async ({
+        page,
+      }) => {
+        const host = "janus-rich-textarea.rich-main";
+        await caretAtEnd(
+          page,
+          host,
+        );
+        await button(
+          page,
+          host,
+          "Image",
+        ).click();
+        await expect(page.locator(
+          `${host} .janus-rich-popover button`,
+          {
+            hasText: "Upload",
+          },
+        )).toHaveCount(0);
+        await button(
+          page,
+          host,
+          "Cancel",
+        ).click();
+        await caretAtEnd(
+          page,
+          host,
+        );
+        await button(
+          page,
+          host,
+          "Link",
+        ).click();
+        await expect(page.locator(
+          `${host} .janus-rich-popover button`,
+          {
+            hasText: "Upload",
+          },
+        )).toHaveCount(0);
+      },
+    );
+
+    test(
+      "an uploaded image fills URL and alt, and Apply inserts it",
+      async ({
+        page,
+      }) => {
+        await caretAtEnd(
+          page,
+          UPLOAD,
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Image",
+        ).click();
+        const chooser = await chooseFile(
+          page,
+          button(
+            page,
+            UPLOAD,
+            "Upload image",
+          ),
+          "pic.png",
+          "image/png",
+        );
+        expect(await chooser.element().getAttribute("accept")).toBe("image/*");
+        await expect(page.locator(`${UPLOAD} input[aria-label="Image URL"]`)).toHaveValue("/uploads/pic.png");
+        await expect(page.locator(`${UPLOAD} input[aria-label="Image alt"]`)).toHaveValue("pic.png");
+        expect(await page.evaluate(
+          () => window.uploadCalls,
+        )).toEqual(
+          [
+            {
+              name: "pic.png",
+              kind: "image",
+            },
+          ],
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Apply image",
+        ).click();
+        expect(await page.evaluate(
+          () => window.changedValues.richUpload,
+        )).toContain("![pic.png](/uploads/pic.png)");
+      },
+    );
+
+    test(
+      "an uploaded file keeps the selected label and links it",
+      async ({
+        page,
+      }) => {
+        await selectText(
+          page,
+          UPLOAD,
+          "spec",
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Link",
+        ).click();
+        const chooser = await chooseFile(
+          page,
+          button(
+            page,
+            UPLOAD,
+            "Upload file",
+          ),
+          "doc.pdf",
+          "application/pdf",
+        );
+        expect(await chooser.element().getAttribute("accept") || "").toBe("");
+        await expect(page.locator(`${UPLOAD} input[aria-label="Link URL"]`)).toHaveValue("/uploads/doc.pdf");
+        await expect(page.locator(`${UPLOAD} input[aria-label="Link label"]`)).toHaveValue("spec");
+        expect(await page.evaluate(
+          () => window.uploadCalls,
+        )).toEqual(
+          [
+            {
+              name: "doc.pdf",
+              kind: "link",
+            },
+          ],
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Apply link",
+        ).click();
+        expect(await page.evaluate(
+          () => window.changedValues.richUpload,
+        )).toBe("Read the [spec](/uploads/doc.pdf)");
+      },
+    );
+
+    test(
+      "a rejected upload shows its message and changes nothing",
+      async ({
+        page,
+      }) => {
+        await page.evaluate(
+          () => {
+            window.uploadFails = true;
+          },
+        );
+        await caretAtEnd(
+          page,
+          UPLOAD,
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Image",
+        ).click();
+        await chooseFile(
+          page,
+          button(
+            page,
+            UPLOAD,
+            "Upload image",
+          ),
+          "pic.png",
+          "image/png",
+        );
+        await expect(page.locator(UPLOAD).getByRole("alert")).toHaveText("Upload refused");
+        await expect(page.locator(`${UPLOAD} input[aria-label="Image URL"]`)).toHaveValue("");
+        await expect(button(
+          page,
+          UPLOAD,
+          "Upload image",
+        )).toBeEnabled();
+        await button(
+          page,
+          UPLOAD,
+          "Cancel",
+        ).click();
+        expect(await page.evaluate(
+          () => window.changedValues.richUpload,
+        )).toBeUndefined();
+        await caretAtEnd(
+          page,
+          UPLOAD,
+        );
+        await button(
+          page,
+          UPLOAD,
+          "Image",
+        ).click();
+        await expect(page.locator(UPLOAD).getByRole("alert")).toHaveText("");
+      },
+    );
+  },
+);

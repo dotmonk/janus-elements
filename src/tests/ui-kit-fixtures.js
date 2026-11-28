@@ -8,6 +8,7 @@ import {
 
 window.calls = {};
 window.changedValues = {};
+window.uploadCalls = [];
 
 const count = (name) => () => {
   window.calls[name] = (window.calls[name] || 0) + 1;
@@ -316,6 +317,7 @@ class RichTextareaFixture extends Component {
       listValue: "- alpha\n- beta",
       codeValue: "Use `plain code` here",
       taskValue: "- [ ] todo\n- [x] done",
+      uploadValue: "Read the spec",
     };
   }
 
@@ -326,6 +328,7 @@ class RichTextareaFixture extends Component {
       listValue,
       codeValue,
       taskValue,
+      uploadValue,
     } = this.state;
     return html`
       <div class="rich-textarea-fixtures">
@@ -415,6 +418,30 @@ class RichTextareaFixture extends Component {
             onChange=${() => {}}
           />
         </Field>
+        <RichTextarea
+          class="rich-upload"
+          value=${uploadValue}
+          onChange=${(next) => {
+            window.changedValues.richUpload = next;
+            this.setState(
+              {
+                uploadValue: next,
+              },
+            );
+          }}
+          onUpload=${async (file, kind) => {
+            window.uploadCalls.push(
+              {
+                name: file.name,
+                kind,
+              },
+            );
+            if (window.uploadFails) {
+              throw new Error("Upload refused");
+            }
+            return `/uploads/${file.name}`;
+          }}
+        />
       </div>
     `;
   }
