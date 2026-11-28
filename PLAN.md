@@ -12,6 +12,29 @@ Fine-grained react-select API aliases only if apps need them.
 
 ## Done
 
+### RichTextarea registers ChevronIcon itself — Done (2026-11-28), not yet committed
+
+**Goal:** A deep import of `janus-elements/ui/rich-textarea` works on its own. It
+rendered `<ChevronIcon>` (toolbar menu chevrons) without importing
+`./icon/chevron.js`, so apps that skip the `janus-elements/ui` barrel crashed
+with "Unknown component <ChevronIcon>" (found by the dotmonk.github.io CMS).
+
+**Steps:**
+- [x] Spec (red): on `test.html` (no kit loaded), import only `RichTextarea.js`,
+      render one, and expect no page error plus a `janus-chevron-icon` inside it
+- [x] Import `./icon/chevron.js` in `RichTextarea.js`; CHANGELOG
+- [x] `./check.sh`
+
+**Done when:** that spec passes in all three browsers and `./check.sh` passes.
+calendarChrome already imports the icon, so no other `<ChevronIcon>` user needed
+changes.
+
+**Validation:** `./check.sh`.
+- Red first: the new spec failed in all three browsers with "Unknown component
+  <ChevronIcon>".
+- Final `./check.sh` exit 0: `format --check` 346 files clean, node:test 154/154,
+  Playwright 702 passed (699 before, plus 3).
+
 ### RichTextarea upload hook — Done (2026-11-28), not yet committed
 
 **Goal:** Let apps upload images and files from the RichTextarea image and link

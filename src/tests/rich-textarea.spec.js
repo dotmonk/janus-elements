@@ -2334,3 +2334,19 @@ test.describe(
     );
   },
 );
+
+test(
+  "a deep import of RichTextarea alone registers everything it renders",
+  async ({
+    page,
+  }) => {
+    await page.goto("/src/tests/test.html");
+    await page.evaluate(
+      async () => {
+        await import("/src/janus/ui/RichTextarea.js");
+        document.body.appendChild(document.createElement("janus-rich-textarea"));
+      },
+    );
+    await expect(page.locator("janus-rich-textarea janus-chevron-icon").first()).toBeAttached();
+  },
+);

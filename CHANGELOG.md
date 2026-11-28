@@ -10,6 +10,9 @@ First release (prepared for npm; not published yet).
 
 ### Changed
 
+- **RichTextarea:** registers `ChevronIcon` itself. A deep import of
+  `janus-elements/ui/rich-textarea` without the `janus-elements/ui` barrel
+  crashed with "Unknown component <ChevronIcon>".
 - **RichTextarea:** optional `onUpload(file, kind) => Promise<string>` adds an
   Upload button to the image and link popovers. The resolved URL fills the URL
   field, an empty alt or label takes the file name, and Apply inserts. A

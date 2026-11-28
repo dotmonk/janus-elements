@@ -46,6 +46,7 @@ import {
 import "./CodeEditor.js";
 import "./CharactersIcon.js";
 import "./Toolbar.js";
+import "./icon/chevron.js";
 import LinkIcon from "./icon/link.js";
 import ImageIcon from "./icon/image.js";
 import CheckIcon from "./icon/check.js";
