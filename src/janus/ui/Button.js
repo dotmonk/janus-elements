@@ -47,8 +47,10 @@ class Button extends Component {
       color,
       headIcon,
       tailIcon,
+      href,
     } = this.props;
     const tone = theme.tone(color);
+    const labelColor = active ? "var(--janus-bg)" : tone;
     const animated = Boolean(this.state.iconHover && !disabled);
     const head = animatedIconSlot(
       headIcon,
@@ -69,13 +71,17 @@ class Button extends Component {
       ? {
           backgroundColor: tone,
           borderColor: tone,
-          color: "var(--janus-bg)",
+          color: labelColor,
           ":hover": {
             backgroundColor: theme.mix(
               tone,
               85,
               "var(--janus-bg)",
             ),
+            color: labelColor,
+          },
+          ":active": {
+            color: labelColor,
           },
         }
       : {
@@ -87,23 +93,43 @@ class Button extends Component {
             tone,
             30,
           ),
-          color: tone,
+          color: labelColor,
           ":hover": {
             backgroundColor: theme.mix(
               tone,
               20,
             ),
+            color: labelColor,
           },
           ":active": {
             backgroundColor: theme.mix(
               tone,
               28,
             ),
+            color: labelColor,
           },
         };
+
+    // href renders <a>; keep label color above BaseTheme / UA link rules.
+    if (href) {
+      Object.assign(
+        variantStyle,
+        {
+          ":visited": {
+            color: labelColor,
+          },
+          ":visited:hover": {
+            color: labelColor,
+          },
+        },
+      );
+    }
+
     if (disabled) {
       delete variantStyle[":hover"];
       delete variantStyle[":active"];
+      delete variantStyle[":visited"];
+      delete variantStyle[":visited:hover"];
       Object.assign(
         variantStyle,
         {
@@ -125,7 +151,7 @@ class Button extends Component {
       },
     );
 
-    if (this.props.href) {
+    if (href) {
       return html`
         <a
           style=${style}
