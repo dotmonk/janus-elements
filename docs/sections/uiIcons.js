@@ -59,6 +59,8 @@ const snippet = `<EditIcon />
 <SunIcon />
 <MoonIcon />
 <DayNightIcon animated />
+<GithubIcon />
+<CopilotIcon animated />
 <CharactersIcon text="MW" color="accent" />
 <CharactersIcon text="🡪" size=\${28} />
 <CharactersIcon text="⚠" color="warning" animated />
@@ -930,6 +932,44 @@ const iconRow = (animated) => html`
         color: "var(--janus-text-muted)",
       }}
     >DayNight</span>
+  </span>
+  <span
+    style=${{
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      marginRight: "10px",
+    }}
+  >
+    <GithubIcon
+      color="accent"
+      animated=${animated}
+    />
+    <span
+      style=${{
+        fontSize: "0.75rem",
+        color: "var(--janus-text-muted)",
+      }}
+    >GitHub</span>
+  </span>
+  <span
+    style=${{
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      marginRight: "10px",
+    }}
+  >
+    <CopilotIcon
+      color="accent"
+      animated=${animated}
+    />
+    <span
+      style=${{
+        fontSize: "0.75rem",
+        color: "var(--janus-text-muted)",
+      }}
+    >Copilot</span>
   </span>
 `;
 

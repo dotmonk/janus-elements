@@ -170,7 +170,7 @@ test(
     );
     assert.equal(
       Object.keys(packageJson.exports).length,
-      95,
+      97,
     );
     assert.deepEqual(
       packageJson.exports["./ui/latestAsync"],

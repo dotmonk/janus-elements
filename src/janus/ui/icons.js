@@ -43,6 +43,8 @@ import "./icon/markdown.js";
 import "./icon/sun.js";
 import "./icon/moon.js";
 import "./icon/day-night.js";
+import "./icon/github.js";
+import "./icon/copilot.js";
 import "./CharactersIcon.js";
 import "./IconDiscWrapper.js";
 import "./IconSquareWrapper.js";

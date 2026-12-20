@@ -534,6 +534,15 @@ test(
     await expect(section.locator("janus-sun-icon svg").first()).toBeVisible();
     await expect(section.locator("janus-moon-icon svg").first()).toBeVisible();
     await expect(section.locator("janus-day-night-icon svg").first()).toBeVisible();
+    await expect(snippet).toContainText("<GithubIcon />");
+    await expect(snippet).toContainText("<CopilotIcon animated />");
+    for (const name of [
+      "github",
+      "copilot",
+    ]) {
+      await expect(section.locator(`janus-${name}-icon`).nth(0).locator("svg")).toBeVisible();
+      await expect(section.locator(`janus-${name}-icon`).nth(1).locator(`svg.janus-i-${name}`)).toBeVisible();
+    }
     await expect(section.locator("janus-icon-triangle-wrapper").filter(
       {
         hasText: "⚠",
@@ -811,5 +820,27 @@ test.describe(
         },
       );
     }
+  },
+);
+
+test(
+  "docs header links to the GitHub repository",
+  async ({
+    page,
+  }) => {
+    await page.goto("/docs/");
+
+    const repoLink = page.locator("janus-app header").getByRole(
+      "link",
+      {
+        name: "GitHub",
+      },
+    );
+    await expect(repoLink).toBeVisible();
+    await expect(repoLink).toHaveAttribute(
+      "href",
+      "https://github.com/dotmonk/janus-elements",
+    );
+    await expect(repoLink.locator("janus-github-icon svg")).toBeVisible();
   },
 );

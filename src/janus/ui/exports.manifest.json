@@ -415,6 +415,16 @@
       "types": "./src/janus/ui/icon.d.ts",
       "sideEffect": true
     },
+    "./ui/icons/github": {
+      "file": "./src/janus/ui/icon/github.js",
+      "types": "./src/janus/ui/icon.d.ts",
+      "sideEffect": true
+    },
+    "./ui/icons/copilot": {
+      "file": "./src/janus/ui/icon/copilot.js",
+      "types": "./src/janus/ui/icon.d.ts",
+      "sideEffect": true
+    },
     "./ui/characters-icon": {
       "file": "./src/janus/ui/CharactersIcon.js",
       "types": "./src/janus/ui/CharactersIcon.d.ts",

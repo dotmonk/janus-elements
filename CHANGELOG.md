@@ -45,6 +45,9 @@ First release (prepared for npm; not published yet).
 
 ### Added
 
+- **Icons:** `GithubIcon` (line-art Octocat; animated wags its tail and tilts its
+  head) and `CopilotIcon` (filled Copilot logo; animated bobs and blinks), at
+  `janus-elements/ui/icons/github` and `…/copilot` and in the icons barrel.
 - **Core:** `Component`, `Component.register`, React-style lifecycle, and the
   `html` tagged template (props, spreads, events, style objects, SVG). Layout-
   transparent custom elements (`display: contents`); a component’s `style` styles

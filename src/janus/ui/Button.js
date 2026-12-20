@@ -50,7 +50,9 @@ class Button extends Component {
       href,
     } = this.props;
     const tone = theme.tone(color);
-    const labelColor = active ? "var(--janus-bg)" : tone;
+    const labelColor = active
+      ? "var(--janus-bg)"
+      : tone;
     const animated = Boolean(this.state.iconHover && !disabled);
     const head = animatedIconSlot(
       headIcon,

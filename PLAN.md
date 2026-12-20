@@ -12,6 +12,50 @@ Fine-grained react-select API aliases only if apps need them.
 
 ## Done
 
+### Docs header links to the GitHub repo; GitHub and Copilot icons — Done (2026-12-20), not yet committed
+
+**Goal:** The docs site (dotmonk.github.io/janus-elements) links to its source
+repository with a GitHub icon. The kit gains `GithubIcon` and `CopilotIcon`.
+
+**Steps:**
+- [x] Spec: the docs header has a "GitHub" link to
+      `https://github.com/dotmonk/janus-elements` containing `janus-github-icon`;
+      the icon gallery shows both new icons, static and animated
+- [x] `github.svg` / `github-animated.svg`: line-art Octocat in the kit style
+      (24×24, stroke 1.75, round caps); the animated tail wags (-45° to 18°) and the head tilts
+- [x] `copilot.svg` / `copilot-animated.svg` from the user's art: id-based clip
+      paths and fixed size dropped, scaled into 24×24, `currentColor`; the
+      animated head bobs and the eyes blink twice
+- [x] `icon/github.js`, `icon/copilot.js`, icons barrel, export manifest,
+      `sync-ui-exports.mjs` for `package.json`, docs import map
+- [x] `Button href headIcon=${GithubIcon}` labelled "GitHub" after Export CSS in
+      `docs/App.js`; bump the `App.js?v=` cache-buster
+- [x] Gallery, README icon list, CHANGELOG
+- [x] `januse format` on `src/janus/ui/Button.js` (pre-existing format failure
+      from 6563653 that blocked `./check.sh`; approved)
+- [x] Pinned export count in `package.test.js` 95 → 97
+- [x] `./check.sh`
+
+**Decisions (approved 2026-12-20):**
+- The art the user supplied as `github.svg` is the Copilot logo, so it became
+  `CopilotIcon`, and `GithubIcon` is a newly drawn Octocat.
+- `CopilotIcon` stays filled: redrawing it as line art would lose the mark.
+- Names `GithubIcon` / `CopilotIcon` give elements `janus-github-icon` and
+  `janus-copilot-icon` (`GitHubIcon` would give `janus-git-hub-icon`).
+- The link opens in the same tab.
+
+**Validation:** host `januse format --check` (352 files clean) and
+`januse lint` (219 files clean). Icons rendered with Inkscape next to `folder`
+and `user` and checked by eye. The first `./check.sh` hung about 24 minutes in `docker
+build` (a busy shared Docker host), then failed on the Button.js format issue;
+the second failed only on the pinned export count. Final `./check.sh` exit 0:
+`format --check` 352 files clean, node:test 154/154, Playwright 705 passed
+(702 before, plus the header link spec in 3 browsers).
+
+**Limitations:** No red run of the new specs: the first run failed at format
+before reaching them. The animations were checked only for loading (the
+animated SVG is served), not watched by eye.
+
 ### RichTextarea registers ChevronIcon itself — Done (2026-11-28), not yet committed
 
 **Goal:** A deep import of `janus-elements/ui/rich-textarea` works on its own. It

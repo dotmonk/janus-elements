@@ -428,6 +428,16 @@
       "import": "./src/janus/ui/icon/day-night.js",
       "default": "./src/janus/ui/icon/day-night.js"
     },
+    "./ui/icons/github": {
+      "types": "./src/janus/ui/icon.d.ts",
+      "import": "./src/janus/ui/icon/github.js",
+      "default": "./src/janus/ui/icon/github.js"
+    },
+    "./ui/icons/copilot": {
+      "types": "./src/janus/ui/icon.d.ts",
+      "import": "./src/janus/ui/icon/copilot.js",
+      "default": "./src/janus/ui/icon/copilot.js"
+    },
     "./ui/characters-icon": {
       "types": "./src/janus/ui/CharactersIcon.d.ts",
       "import": "./src/janus/ui/CharactersIcon.js",
@@ -573,6 +583,7 @@
     "./src/janus/ui/icon/clock.js",
     "./src/janus/ui/icon/close.js",
     "./src/janus/ui/icon/cloud.js",
+    "./src/janus/ui/icon/copilot.js",
     "./src/janus/ui/icon/copy.js",
     "./src/janus/ui/icon/day-night.js",
     "./src/janus/ui/icon/download.js",
@@ -584,6 +595,7 @@
     "./src/janus/ui/icon/file.js",
     "./src/janus/ui/icon/filter.js",
     "./src/janus/ui/icon/folder.js",
+    "./src/janus/ui/icon/github.js",
     "./src/janus/ui/icon/heart.js",
     "./src/janus/ui/icon/home.js",
     "./src/janus/ui/icon/image.js",

@@ -7,6 +7,7 @@ import MoonIcon from "janus-elements/ui/icons/moon";
 import DayNightIcon from "janus-elements/ui/icons/day-night";
 import MenuIcon from "janus-elements/ui/icons/menu";
 import ExportIcon from "janus-elements/ui/icons/export";
+import GithubIcon from "janus-elements/ui/icons/github";
 import {
   sectionForHash,
 } from "./sections/index.js?v=13";
@@ -355,6 +356,10 @@ class App extends Component {
               headIcon=${ExportIcon}
               onClick=${() => downloadThemeCss(getActiveDocsTheme())}
             />
+            <Button
+              href="https://github.com/dotmonk/janus-elements"
+              headIcon=${GithubIcon}
+            >GitHub</Button>
           </div>
         </header>
         <div
